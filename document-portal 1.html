@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WakibaVault — Ububiko bw'Inyandiko</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d47;
+    --accent: #e8a030;
+    --accent2: #f0c060;
+    --text: #e8eaf2;
+    --muted: #7a8aaa;
+    --danger: #e05050;
+    --success: #40c080;
+    --gold-glow: 0 0 30px rgba(232,160,48,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(232,160,48,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(64,100,200,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; position: relative; z-index: 1; min-height: 100vh; }
+  .page.active { display: flex; }
+
+  /* ── AUTH PAGES ── */
+  .auth-page {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 44px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), var(--gold-glow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .auth-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], input[type="password"], input[type="email"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,160,48,0.12);
+  }
+
+  input::placeholder { color: var(--muted); opacity: 0.6; }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 25px rgba(232,160,48,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .auth-switch a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .auth-switch a:hover { color: var(--accent2); }
+
+  .error-msg {
+    background: rgba(224,80,80,0.1);
+    border: 1px solid rgba(224,80,80,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--danger);
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  .success-msg {
+    background: rgba(64,192,128,0.1);
+    border: 1px solid rgba(64,192,128,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--success);
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .success-msg.show { display: block; }
+
+  /* ── DASHBOARD ── */
+  .dashboard-page {
+    flex-direction: column;
+  }
+
+  /* TOP NAV */
+  .navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-logo .logo-icon { width: 36px; height: 36px; font-size: 16px; }
+  .nav-logo .logo-text { font-size: 18px; }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 14px 6px 8px;
+  }
+
+  .user-avatar {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0a0e1a;
+  }
+
+  .user-name { font-size: 13px; font-weight: 500; }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-logout:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  /* TABS */
+  .tab-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-btn.admin-tab { display: none; }
+  .tab-btn.admin-tab.visible { display: flex; }
+
+  /* CONTENT */
+  .content {
+    padding: 36px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--surface2);
+    margin-bottom: 32px;
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(232,160,48,0.05);
+  }
+
+  .upload-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .upload-zone h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .upload-zone p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .btn-upload {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-upload:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,160,48,0.35); }
+
+  #fileInput { display: none; }
+
+  /* DOCUMENT GRID */
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .doc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .doc-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3), var(--gold-glow);
+  }
+
+  .doc-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .doc-card:hover::after { opacity: 1; }
+
+  .doc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+
+  .doc-icon.pdf { background: rgba(224,80,80,0.15); }
+  .doc-icon.word { background: rgba(64,120,220,0.15); }
+  .doc-icon.img { background: rgba(64,192,128,0.15); }
+  .doc-icon.other { background: rgba(140,100,220,0.15); }
+
+  .doc-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .doc-meta {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .doc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn-sm {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-view {
+    background: rgba(232,160,48,0.15);
+    color: var(--accent);
+  }
+
+  .btn-view:hover { background: rgba(232,160,48,0.25); }
+
+  .btn-delete {
+    background: rgba(224,80,80,0.1);
+    color: var(--danger);
+  }
+
+  .btn-delete:hover { background: rgba(224,80,80,0.2); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .empty-icon { font-size: 64px; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 20px; margin-bottom: 8px; color: var(--text); }
+  .empty-state p { font-size: 14px; }
+
+  /* MODAL / VIEWER */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); border-color: var(--text); }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-right: 50px;
+  }
+
+  .doc-preview-area {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .preview-icon { font-size: 60px; }
+  .preview-filename { font-size: 16px; font-weight: 600; }
+  .preview-size { font-size: 13px; color: var(--muted); }
+
+  .btn-download {
+    margin-top: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e1a;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-download:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,160,48,0.35); }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; color: var(--accent); }
+
+  /* USERS TABLE */
+  .users-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .users-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .users-table th {
+    background: var(--surface2);
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .users-table td {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-admin { background: rgba(232,160,48,0.15); color: var(--accent); }
+  .badge-user  { background: rgba(120,140,180,0.15); color: var(--muted); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.toast-success { border-left: 3px solid var(--success); }
+  .toast.toast-error   { border-left: 3px solid var(--danger); }
+  .toast.toast-info    { border-left: 3px solid var(--accent); }
+
+  /* SEARCH */
+  .search-bar {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .search-bar input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px 12px 44px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar::before { content: '🔍'; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; }
+
+  @media (max-width: 600px) {
+    .auth-card { padding: 32px 24px; }
+    .content { padding: 24px 16px; }
+    .navbar { padding: 0 16px; }
+    .tab-bar { padding: 0 16px; gap: 0; }
+    .tab-btn { padding: 14px 14px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN PAGE ══ -->
+<div class="page auth-page active" id="loginPage">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">📂</div>
+      <div class="logo-text">wakiba<span>Vault</span></div>
+    </div>
+    <h1 class="auth-title">Murakaza neza</h1>
+    <p class="auth-subtitle">Injira kugira ngo ubone inyandiko zawe</p>
+
+    <div class="error-msg" id="loginError"></div>
+
+    <div class="form-group">
+      <label>Amazina (Username)</label>
+      <input type="text" id="loginUsername" placeholder="andika amazina yawe..." autocomplete="username">
+    </div>
+
+    <div class="form-group">
+      <label>Ijambo ry'ibanga (Password)</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-primary" onclick="handleLogin()">Injira →</button>
+
+    <div class="auth-switch">
+      Nta konte ufite? <a onclick="showPage('registerPage')">Iyandikishe hano</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REGISTER PAGE ══ -->
+<div class="page auth-page" id="registerPage">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="logo-icon">📂</div>
+      <div class="logo-text">wakiba<span>Vault</span></div>
+    </div>
+    <h1 class="auth-title">Fungura konte</h1>
+    <p class="auth-subtitle">Iyandikishe kugira ngo ubone inyandiko</p>
+
+    <div class="error-msg" id="registerError"></div>
+    <div class="success-msg" id="registerSuccess"></div>
+
+    <div class="form-group">
+      <label>Amazina yuzuye (Izina)</label>
+      <input type="text" id="regFullName" placeholder="Amazina yawe yuzuye...">
+    </div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="regUsername" placeholder="Hitamo username...">
+    </div>
+
+    <div class="form-group">
+      <label>Ijambo ry'ibanga (Password)</label>
+      <input type="password" id="regPassword" placeholder="Ijambo ry'ibanga...">
+    </div>
+
+    <div class="form-group">
+      <label>Subiramo password</label>
+      <input type="password" id="regPassword2" placeholder="Subiramo ijambo ry'ibanga...">
+    </div>
+
+    <button class="btn btn-primary" onclick="handleRegister()">Iyandikishe →</button>
+
+    <div class="auth-switch">
+      Usangiye konte? <a onclick="showPage('loginPage')">Injira hano</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page dashboard-page" id="dashboardPage">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <div class="logo-icon" style="width:36px;height:36px;font-size:16px;">📂</div>
+      <div class="logo-text" style="font-size:18px;">Docu<span style="color:var(--accent)">Vault</span></div>
+    </div>
+    <div class="nav-right">
+      <div class="user-badge">
+        <div class="user-avatar" id="navAvatar">?</div>
+        <span class="user-name" id="navName">—</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sohoka</button>
+    </div>
+  </nav>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('docs')" id="tabDocs">📄 Inyandiko</button>
+    <button class="tab-btn admin-tab" onclick="switchTab('upload')" id="tabUpload">⬆️ Ohereza</button>
+    <button class="tab-btn admin-tab" onclick="switchTab('users')" id="tabUsers">👥 Abakoresha</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Documents Tab -->
+    <div class="tab-panel active" id="panelDocs">
+      <div class="section-header">
+        <h2 class="section-title">Inyandiko zose</h2>
+        <span id="docCount" style="font-size:13px;color:var(--muted);">Inzoga 0</span>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="Shakisha inyandiko..." oninput="filterDocs(this.value)" id="searchInput">
+      </div>
+      <div class="doc-grid" id="docGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Upload Tab (Admin only) -->
+    <div class="tab-panel" id="panelUpload">
+      <div class="section-header">
+        <h2 class="section-title">Ohereza inyandiko</h2>
+      </div>
+
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">📤</div>
+        <h3>Kanda hano cyangwa ukurure dosiye</h3>
+        <p>Dosiye zose zirakiriwe (PDF, Word, Amafoto, n'ibindi)</p>
+        <button class="btn-upload" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+          Hitamo dosiye
+        </button>
+        <input type="file" id="fileInput" multiple onchange="handleFiles(this.files)">
+      </div>
+
+      <div id="uploadList"></div>
+    </div>
+
+    <!-- Users Tab (Admin only) -->
+    <div class="tab-panel" id="panelUsers">
+      <div class="section-header">
+        <h2 class="section-title">Abakoresha bose</h2>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Abakoresha bose</div>
+          <div class="stat-value" id="statUsers">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Inyandiko zose</div>
+          <div class="stat-value" id="statDocs">—</div>
+        </div>
+      </div>
+
+      <div class="users-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Izina</th>
+              <th>Username</th>
+              <th>Uruhare</th>
+              <th>Itariki yo kwiyandikisha</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ DOCUMENT VIEWER MODAL ══ -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modalTitle">Reba inyandiko</div>
+    <div class="doc-preview-area">
+      <div class="preview-icon" id="previewIcon">📄</div>
+      <div class="preview-filename" id="previewName">—</div>
+      <div class="preview-size" id="previewSize">—</div>
+      <button class="btn-download" id="downloadBtn">⬇️ Kurura (Download)</button>
+    </div>
+    <div style="margin-top:16px;padding:16px;background:var(--surface2);border-radius:10px;font-size:13px;color:var(--muted);">
+      <strong style="color:var(--text);">Amakuru y'inyandiko</strong><br><br>
+      <div id="docDetails">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let currentUser = null;
+let documents = JSON.parse(localStorage.getItem('dv_docs') || '[]');
+let users = JSON.parse(localStorage.getItem('dv_users') || '[]');
+let currentTab = 'docs';
+let filterText = '';
+
+// Seed admin if no users
+if (users.length === 0) {
+  users.push({
+    id: 'admin_001',
+    fullName: 'Administrateur',
+    username: 'admin',
+    password: 'admin123',
+    role: 'admin',
+    createdAt: new Date().toISOString()
+  });
+  saveUsers();
+}
+
+function saveUsers() { localStorage.setItem('dv_users', JSON.stringify(users)); }
+function saveDocs()  { localStorage.setItem('dv_docs',  JSON.stringify(documents)); }
+
+// ── NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  clearErrors();
+}
+
+function clearErrors() {
+  document.querySelectorAll('.error-msg, .success-msg').forEach(el => {
+    el.classList.remove('show');
+    el.textContent = '';
+  });
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function showSuccess(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+// ── AUTH ──
+function handleLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+
+  if (!username || !password) {
+    showError('loginError', '⚠️ Uzuza amazina na ijambo ry\'ibanga.');
+    return;
+  }
+
+  const user = users.find(u => u.username === username && u.password === password);
+  if (!user) {
+    showError('loginError', '❌ Username cyangwa password ntabwo ari nziza.');
+    return;
+  }
+
+  currentUser = user;
+  enterDashboard();
+}
+
+function handleRegister() {
+  const fullName  = document.getElementById('regFullName').value.trim();
+  const username  = document.getElementById('regUsername').value.trim();
+  const password  = document.getElementById('regPassword').value;
+  const password2 = document.getElementById('regPassword2').value;
+
+  if (!fullName || !username || !password) {
+    showError('registerError', '⚠️ Uzuza imirongo yose.');
+    return;
+  }
+
+  if (username.length < 3) {
+    showError('registerError', '⚠️ Username igomba kuba igizwe n\'inyuguti 3 nibura.');
+    return;
+  }
+
+  if (password.length < 6) {
+    showError('registerError', '⚠️ Password igomba kuba ifite inyuguti 6 nibura.');
+    return;
+  }
+
+  if (password !== password2) {
+    showError('registerError', '⚠️ Amagambo y\'ibanga ntabwo asa.');
+    return;
+  }
+
+  if (users.find(u => u.username === username)) {
+    showError('registerError', '⚠️ Username iyi isangiye. Hitamo indi.');
+    return;
+  }
+
+  const newUser = {
+    id: 'u_' + Date.now(),
+    fullName,
+    username,
+    password,
+    role: 'user',
+    createdAt: new Date().toISOString()
+  };
+
+  users.push(newUser);
+  saveUsers();
+  showSuccess('registerSuccess', '✅ Konte yashyizweho! Ubu ujye kwinjira.');
+
+  setTimeout(() => {
+    document.getElementById('loginUsername').value = username;
+    showPage('loginPage');
+  }, 1500);
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  showPage('loginPage');
+  toast('Wasohowe neza.', 'info');
+}
+
+// ── DASHBOARD ──
+function enterDashboard() {
+  showPage('dashboardPage');
+  document.getElementById('navName').textContent = currentUser.fullName;
+  document.getElementById('navAvatar').textContent = currentUser.fullName.charAt(0).toUpperCase();
+
+  // Show admin tabs
+  document.querySelectorAll('.admin-tab').forEach(el => {
+    el.classList.toggle('visible', currentUser.role === 'admin');
+  });
+
+  switchTab('docs');
+  toast(`Murakaza neza, ${currentUser.fullName}! 👋`, 'success');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+  const tabMap = { docs: 'tabDocs', upload: 'tabUpload', users: 'tabUsers' };
+  const panelMap = { docs: 'panelDocs', upload: 'panelUpload', users: 'panelUsers' };
+
+  document.getElementById(tabMap[tab])?.classList.add('active');
+  document.getElementById(panelMap[tab])?.classList.add('active');
+
+  if (tab === 'docs')   renderDocs();
+  if (tab === 'users')  renderUsers();
+}
+
+// ── DOCUMENTS ──
+function getIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (['pdf'].includes(ext)) return { icon: '📕', cls: 'pdf' };
+  if (['doc','docx'].includes(ext)) return { icon: '📘', cls: 'word' };
+  if (['jpg','jpeg','png','gif','webp','svg'].includes(ext)) return { icon: '🖼️', cls: 'img' };
+  if (['xls','xlsx','csv'].includes(ext)) return { icon: '📗', cls: 'other' };
+  return { icon: '📄', cls: 'other' };
+}
+
+function formatSize(bytes) {
+  if (!bytes) return '—';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString('rw-RW', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function filterDocs(val) {
+  filterText = val.toLowerCase();
+  renderDocs();
+}
+
+function renderDocs() {
+  const grid = document.getElementById('docGrid');
+  const filtered = documents.filter(d => d.name.toLowerCase().includes(filterText));
+
+  document.getElementById('docCount').textContent = `Inyandiko ${filtered.length}`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">📭</div>
+        <h3>${filterText ? 'Nta nyandiko ibonetse' : 'Nta nyandiko zihari'}</h3>
+        <p>${filterText ? 'Gerageza amagambo yandi.' : currentUser?.role === 'admin' ? 'Ohereza inyandiko za mbere!' : 'Administrateur ntarashyira inyandiko.'}</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((doc, i) => {
+    const { icon, cls } = getIcon(doc.name);
+    const isAdmin = currentUser?.role === 'admin';
+    return `
+    <div class="doc-card" style="animation-delay:${i*0.05}s">
+      <div class="doc-icon ${cls}">${icon}</div>
+      <div class="doc-name" title="${doc.name}">${doc.name}</div>
+      <div class="doc-meta">
+        <span>${formatSize(doc.size)}</span>
+        <span>${formatDate(doc.uploadedAt)}</span>
+      </div>
+      <div class="doc-actions">
+        <button class="btn-sm btn-view" onclick="viewDoc('${doc.id}')">👁 Reba</button>
+        ${isAdmin ? `<button class="btn-sm btn-delete" onclick="deleteDoc('${doc.id}')">🗑 Siba</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function viewDoc(id) {
+  const doc = documents.find(d => d.id === id);
+  if (!doc) return;
+  const { icon } = getIcon(doc.name);
+  document.getElementById('modalTitle').textContent = doc.name;
+  document.getElementById('previewIcon').textContent = icon;
+  document.getElementById('previewName').textContent = doc.name;
+  document.getElementById('previewSize').textContent = formatSize(doc.size);
+  document.getElementById('docDetails').innerHTML = `
+    <b>Izina:</b> ${doc.name}<br>
+    <b>Ingano:</b> ${formatSize(doc.size)}<br>
+    <b>Oherejwe na:</b> ${doc.uploadedBy}<br>
+    <b>Itariki:</b> ${formatDate(doc.uploadedAt)}`;
+
+  const btn = document.getElementById('downloadBtn');
+  if (doc.dataUrl) {
+    btn.onclick = () => {
+      const a = document.createElement('a');
+      a.href = doc.dataUrl;
+      a.download = doc.name;
+      a.click();
+    };
+    btn.style.display = 'inline-flex';
+  } else {
+    btn.style.display = 'none';
+  }
+
+  document.getElementById('viewModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('viewModal').classList.remove('show');
+}
+
+function deleteDoc(id) {
+  if (!confirm('Uremeza gusiba iyi nyandiko?')) return;
+  documents = documents.filter(d => d.id !== id);
+  saveDocs();
+  renderDocs();
+  toast('Inyandiko yasibwe.', 'info');
+}
+
+// ── UPLOAD ──
+function handleFiles(files) {
+  if (!files.length) return;
+
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const doc = {
+        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        dataUrl: e.target.result,
+        uploadedBy: currentUser.fullName,
+        uploadedAt: new Date().toISOString()
+      };
+      documents.unshift(doc);
+      saveDocs();
+      showUploadItem(doc);
+      toast(`"${file.name}" yoherejwe neza! ✅`, 'success');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function showUploadItem(doc) {
+  const list = document.getElementById('uploadList');
+  const { icon } = getIcon(doc.name);
+  const div = document.createElement('div');
+  div.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:12px;animation:fadeUp 0.4s ease;';
+  div.innerHTML = `
+    <span style="font-size:28px;">${icon}</span>
+    <div style="flex:1;min-width:0;">
+      <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${doc.name}</div>
+      <div style="font-size:12px;color:var(--muted);">${formatSize(doc.size)} · Yatsinzwe ✓</div>
+    </div>
+    <div style="color:var(--success);font-size:20px;">✅</div>
+  `;
+  list.prepend(div);
+}
+
+// Drag and drop
+const zone = document.getElementById('uploadZone');
+if (zone) {
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  });
+}
+
+// ── USERS ──
+function renderUsers() {
+  document.getElementById('statUsers').textContent = users.length;
+  document.getElementById('statDocs').textContent = documents.length;
+
+  const tbody = document.getElementById('usersTableBody');
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>${u.fullName}</td>
+      <td style="color:var(--muted);">@${u.username}</td>
+      <td><span class="badge badge-${u.role}">${u.role === 'admin' ? '🔑 Admin' : '👤 Mukoresha'}</span></td>
+      <td style="color:var(--muted);">${formatDate(u.createdAt)}</td>
+    </tr>`).join('');
+}
+
+// ── TOAST ──
+function toast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast toast-${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ── ENTER ON FORM ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const active = document.querySelector('.page.active');
+    if (active?.id === 'loginPage') handleLogin();
+    else if (active?.id === 'registerPage') handleRegister();
+  }
+});
+
+// Close modal on overlay click
+document.getElementById('viewModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
